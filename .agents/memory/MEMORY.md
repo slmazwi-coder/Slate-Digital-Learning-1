@@ -1,0 +1,1 @@
+- [Next.js artifact in monorepo](nextjs-in-monorepo.md) — scaffold via react-vite createArtifact, overwrite with Next.js files, preserve integratedSkills in toml.

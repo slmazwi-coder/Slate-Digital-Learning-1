@@ -1,0 +1,26 @@
+kind = "web"
+previewPath = "/"
+title = "SLATE"
+version = "1.0.0"
+id = "artifacts/slate"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25973
+
+[services.development]
+run = "pnpm --filter @workspace/slate run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/slate", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/slate/.next/static"
+
+[services.env]
+PORT = "25973"
