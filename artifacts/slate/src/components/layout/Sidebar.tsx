@@ -18,28 +18,55 @@ import {
   Calendar,
   MessageSquare,
   FileText,
+  Monitor,
+  ChevronDown,
+  ChevronRight,
   X,
 } from 'lucide-react';
+import { useState } from 'react';
 
 interface NavItem {
   label: string;
   href: string;
   icon: React.ReactNode;
+  children?: NavItem[];
 }
 
 const navItems: Record<UserRole, NavItem[]> = {
   learner: [
     { label: 'Dashboard', href: '/dashboard/learner', icon: <LayoutDashboard className="h-4 w-4" /> },
+    {
+      label: 'Study Desk',
+      href: '/dashboard/learner/study-desk',
+      icon: <Monitor className="h-4 w-4" />,
+      children: [
+        { label: 'Homework', href: '/dashboard/learner/study-desk/homework', icon: <BookOpen className="h-4 w-4" /> },
+        { label: 'Assignments', href: '/dashboard/learner/study-desk/assignments', icon: <ClipboardList className="h-4 w-4" /> },
+        { label: 'Assessments', href: '/dashboard/learner/study-desk/assessments', icon: <FileText className="h-4 w-4" /> },
+        { label: 'Mock Exams', href: '/dashboard/learner/study-desk/mock-exams', icon: <GraduationCap className="h-4 w-4" /> },
+        { label: 'Scan & Submit', href: '/dashboard/learner/study-desk/scan-submit', icon: <FileText className="h-4 w-4" /> },
+        { label: 'Progress', href: '/dashboard/learner/study-desk/progress', icon: <BarChart2 className="h-4 w-4" /> },
+      ],
+    },
     { label: 'My Classes', href: '/dashboard/learner/classes', icon: <BookOpen className="h-4 w-4" /> },
-    { label: 'Assignments', href: '/dashboard/learner/assignments', icon: <ClipboardList className="h-4 w-4" /> },
     { label: 'Grades', href: '/dashboard/learner/grades', icon: <BarChart2 className="h-4 w-4" /> },
     { label: 'Schedule', href: '/dashboard/learner/schedule', icon: <Calendar className="h-4 w-4" /> },
     { label: 'Messages', href: '/dashboard/learner/messages', icon: <MessageSquare className="h-4 w-4" /> },
   ],
   teacher: [
     { label: 'Dashboard', href: '/dashboard/teacher', icon: <LayoutDashboard className="h-4 w-4" /> },
+    {
+      label: 'Study Desk',
+      href: '/dashboard/teacher/study-desk',
+      icon: <Monitor className="h-4 w-4" />,
+      children: [
+        { label: 'Homework', href: '/dashboard/teacher/study-desk/homework', icon: <BookOpen className="h-4 w-4" /> },
+        { label: 'Assignments', href: '/dashboard/teacher/study-desk/assignments', icon: <ClipboardList className="h-4 w-4" /> },
+        { label: 'Assessments', href: '/dashboard/teacher/study-desk/assessments', icon: <FileText className="h-4 w-4" /> },
+        { label: 'Mock Exams', href: '/dashboard/teacher/study-desk/mock-exams', icon: <GraduationCap className="h-4 w-4" /> },
+      ],
+    },
     { label: 'My Classes', href: '/dashboard/teacher/classes', icon: <BookOpen className="h-4 w-4" /> },
-    { label: 'Assignments', href: '/dashboard/teacher/assignments', icon: <ClipboardList className="h-4 w-4" /> },
     { label: 'Students', href: '/dashboard/teacher/students', icon: <Users className="h-4 w-4" /> },
     { label: 'Grades', href: '/dashboard/teacher/grades', icon: <BarChart2 className="h-4 w-4" /> },
     { label: 'Reports', href: '/dashboard/teacher/reports', icon: <FileText className="h-4 w-4" /> },
@@ -69,6 +96,68 @@ interface SidebarProps {
   role: UserRole;
   isOpen: boolean;
   onClose: () => void;
+}
+
+function NavItemComponent({ item, pathname, onClose, depth = 0 }: {
+  item: NavItem;
+  pathname: string;
+  onClose: () => void;
+  depth?: number;
+}) {
+  const isActive = pathname === item.href || (item.children && pathname.startsWith(item.href + '/'));
+  const hasChildren = item.children && item.children.length > 0;
+  const isChildActive = hasChildren && pathname.startsWith(item.href);
+  const [open, setOpen] = useState(isChildActive);
+
+  if (hasChildren) {
+    return (
+      <div>
+        <button
+          onClick={() => setOpen(!open)}
+          className={cn(
+            'w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+            isActive
+              ? 'bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400'
+              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200',
+          )}
+        >
+          <span className={cn(isActive ? 'text-green-600 dark:text-green-400' : '')}>{item.icon}</span>
+          <span className="flex-1 text-left">{item.label}</span>
+          {open ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+        </button>
+        {open && (
+          <div className="mt-1 ml-3 pl-3 border-l border-slate-200 dark:border-slate-800 space-y-0.5">
+            {item.children!.map((child) => (
+              <NavItemComponent
+                key={child.href}
+                item={child}
+                pathname={pathname}
+                onClose={onClose}
+                depth={depth + 1}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <Link
+      href={item.href}
+      onClick={onClose}
+      className={cn(
+        'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+        depth > 0 ? 'py-2' : 'py-2.5',
+        pathname === item.href
+          ? 'bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400'
+          : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200',
+      )}
+    >
+      <span className={cn(pathname === item.href ? 'text-green-600 dark:text-green-400' : '')}>{item.icon}</span>
+      {item.label}
+    </Link>
+  );
 }
 
 export function Sidebar({ role, isOpen, onClose }: SidebarProps) {
@@ -108,31 +197,14 @@ export function Sidebar({ role, isOpen, onClose }: SidebarProps) {
         </div>
 
         <nav className="flex-1 overflow-y-auto p-4 space-y-1">
-          {items.map((item) => {
-            const isActive = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={onClose}
-                className={cn(
-                  'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
-                  isActive
-                    ? 'bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400'
-                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200',
-                )}
-              >
-                <span
-                  className={cn(
-                    isActive ? 'text-green-600 dark:text-green-400' : '',
-                  )}
-                >
-                  {item.icon}
-                </span>
-                {item.label}
-              </Link>
-            );
-          })}
+          {items.map((item) => (
+            <NavItemComponent
+              key={item.href}
+              item={item}
+              pathname={pathname}
+              onClose={onClose}
+            />
+          ))}
         </nav>
 
         <div className="p-4 border-t border-slate-200 dark:border-slate-800">
